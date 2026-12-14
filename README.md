@@ -32,9 +32,16 @@ The demo lets you compare jobs, homes and commutes. The examples below show how 
 | Transportation | How much time and money would a commuter save by switching from driving to transit? |
 | Urban planning | Which neighborhoods put more jobs within a short commute? |
 
-## Engineering behind it
+## Engineering skills and technologies
 
-TypeScript · 3D maps with Three.js · Route planning · Financial modeling · Multi-objective optimization
+| Area | Skills and technologies |
+| --- | --- |
+| Simulation | Monte Carlo simulation, cash flow modeling, reproducible scenarios |
+| Algorithms | Route planning, Pareto optimization, constraint handling |
+| 3D visualization | Three.js, WebGL, GLSL shaders, geospatial mapping |
+| Web engineering | TypeScript, React, Web Workers, Vite, Playwright |
+
+### How it works
 
 - [REACH, the simulation engine](src/model/life.ts) builds a daily schedule and tracks paychecks, rent and other costs. It runs each scenario on the same clock so you can compare them side by side.
 - [The route planner](src/model/route.ts) compares six ways to get to work. The 3D map shows where you travel and how long it takes.
