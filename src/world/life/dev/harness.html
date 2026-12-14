@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>street-life harness</title>
+    <style>
+      body { margin: 0; overflow: hidden; background: #000; font: 12px/1.4 ui-monospace, monospace; color: #e8eef2 }
+      #ui { position: fixed; left: 8px; top: 8px; background: #0b1218cc; padding: 8px 10px; border-radius: 6px; z-index: 2 }
+      #ui label { display: block; margin: 3px 0 }
+      #ui button { margin: 2px 2px 0 0 }
+      #stats { white-space: pre; margin-top: 6px; color: #9fd5ff }
+    </style>
+  </head>
+  <body>
+    <div id="ui">
+      <label>time <input id="minute" type="range" min="0" max="1439" step="1" /> <span id="clock"></span></label>
+      <label><input id="wet" type="checkbox" /> rain</label>
+      <label>mode <select id="mode"><option>transit</option><option>walk</option><option>bike</option><option>car</option></select></label>
+      <div><button data-cam="overview">overview</button><button data-cam="junction">junction</button><button data-cam="street">street</button><button data-cam="follow">follow</button></div>
+      <div id="stats"></div>
+    </div>
+    <script type="module" src="./harness.ts"></script>
+  </body>
+</html>

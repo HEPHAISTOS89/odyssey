@@ -1,0 +1,12 @@
+node_modules/
+dist/
+reports/
+test-results/
+playwright-report/
+.taste-skill/
+.DS_Store
+._*
+scripts/geo/.cache
+film/score/out/
+film/out/
+film/capture/

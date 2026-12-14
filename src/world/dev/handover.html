@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>space to street</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000 }
+      .layer { position: fixed; inset: 0 }
+      canvas { width: 100%; height: 100%; display: block }
+      #globe { transition: none }
+    </style>
+  </head>
+  <body>
+    <div class="layer" id="cityHost"><canvas id="city"></canvas></div>
+    <div class="layer" id="globeHost"><canvas id="globe"></canvas></div>
+    <script type="module" src="./handover.ts"></script>
+  </body>
+</html>

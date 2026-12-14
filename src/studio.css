@@ -1,0 +1,3153 @@
+/* Screens. Every value is a token from base.css; docs/DESIGN.md explains the system. */
+
+/* ───────────── The globe and its annotation ───────────── */
+.globe-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--ink-0);
+  transition: opacity calc(var(--calm) * 3) var(--ease);
+}
+.globe-layer[data-state='hidden'] {
+  display: none;
+}
+.globe-layer[data-state='under'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.globe-layer[data-state='over'] {
+  opacity: 1;
+}
+.globe-layer > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.globe-layer > canvas:active {
+  cursor: grabbing;
+}
+/* A pin is a point (round) with a name (annotation, square). The button is one target centred on the city. */
+.pin {
+  position: absolute;
+  left: calc(var(--target) / -2);
+  top: calc(var(--target) / -2);
+  width: var(--target);
+  height: var(--target);
+  visibility: hidden;
+  will-change: transform;
+}
+.pin [data-mark] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-point);
+  background: var(--text-1);
+  box-shadow: 0 0 0 3px var(--scrim);
+}
+.pin .pin-name {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: var(--s-1) var(--s-2);
+  background: var(--veil);
+  color: var(--text-1);
+  white-space: nowrap;
+  transition:
+    background var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.pin small {
+  font-size: inherit;
+  color: var(--text-2);
+}
+.pin:hover .pin-name,
+.pin.hot .pin-name {
+  background: var(--ink-4);
+}
+.pin.on .pin-name {
+  background: var(--ink-4);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.pin.on [data-mark] {
+  box-shadow:
+    0 0 0 3px var(--ink-0),
+    0 0 0 5px var(--text-1);
+}
+.leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: var(--text-2);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.leader[hidden] {
+  display: none;
+}
+.pin .leader {
+  left: 50%;
+  top: 50%;
+}
+.flat-globe {
+  position: absolute;
+  inset: 14% 8% 20% 48%;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 16.66% 100%;
+}
+.flat-city {
+  visibility: visible;
+}
+.arrival {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  pointer-events: none;
+  text-shadow: 0 2px 24px var(--ink-0);
+  animation: rise var(--calm) var(--ease);
+}
+.arrival::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--s-16) * -1) calc(var(--s-16) * -3);
+  background: radial-gradient(closest-side, var(--scrim), transparent);
+  z-index: -1;
+}
+.arrival small {
+  font-size: var(--type-body);
+  color: var(--text-1);
+}
+.arrival em {
+  font: italic var(--weight) var(--type-display) / var(--line-display) var(--serif);
+  letter-spacing: -0.02em;
+}
+.arrival .skip {
+  pointer-events: auto;
+  min-height: var(--target);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--veil);
+  color: var(--text-2);
+  transition: color var(--quick) var(--ease);
+}
+.arrival .skip:hover {
+  color: var(--text-1);
+}
+.arrival-bar {
+  width: 160px;
+  height: 2px;
+  margin-top: var(--s-2);
+  background: var(--ink-4);
+  overflow: hidden;
+}
+.arrival-bar i {
+  display: block;
+  height: 100%;
+  background: var(--text-1);
+}
+.arrival.waiting .arrival-bar i {
+  width: 34%;
+  animation: sweep calc(var(--calm) * 4) var(--ease) infinite;
+}
+/* a key hint only where there is a keyboard */
+@media (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
+}
+
+/* ───────────── The first screen ───────────── */
+.landing {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  padding: 0 var(--edge);
+  overflow-y: auto;
+  animation: fade calc(var(--calm) * 2) var(--ease) both;
+  transition: opacity var(--calm) var(--ease);
+}
+.landing.rising {
+  animation: fade calc(var(--calm) * 3) var(--ease) calc(var(--calm) * 8) both;
+}
+.landing.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.landing.leaving * {
+  pointer-events: none !important;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.landing > * {
+  pointer-events: auto;
+  min-width: 0;
+}
+.landing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: calc(var(--s-16) + var(--s-4));
+}
+.landing-nav {
+  display: flex;
+  gap: var(--s-2);
+}
+.intro {
+  align-self: center;
+  width: min(520px, 40vw);
+  padding: var(--s-4) 0 var(--s-8);
+  display: grid;
+  gap: var(--s-6);
+}
+.intro h1 {
+  font: var(--weight) var(--type-display) / var(--line-display) var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.intro h1 em {
+  font-style: italic;
+}
+.lede {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  color: var(--text-2);
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.choose {
+  display: grid;
+  gap: var(--s-3);
+}
+.city-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.city-tabs button {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-control);
+  color: var(--text-2);
+  white-space: nowrap;
+  transition:
+    background var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.city-tabs button:hover {
+  color: var(--text-1);
+  background: var(--ink-3);
+}
+.city-tabs button[aria-selected='true'] {
+  background: var(--ink-4);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.yours-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--s-2);
+  border-radius: var(--r-point);
+  background: currentColor;
+  vertical-align: middle;
+}
+.city-offers {
+  display: grid;
+  animation: fade var(--calm) var(--ease);
+}
+.city-offers ul {
+  display: grid;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.city-offers li {
+  position: relative;
+}
+.opp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: calc(var(--s-16) + var(--s-1));
+  padding: var(--s-3) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+  transition: color var(--quick) var(--ease);
+}
+.opp-title {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+}
+.opp-title small,
+.opp-pay small {
+  display: block;
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  color: var(--text-2);
+}
+.opp-pay {
+  text-align: right;
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  font-variant-numeric: tabular-nums;
+}
+.opp svg {
+  color: var(--text-3);
+  transition:
+    transform var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.opp:hover svg,
+.opp:focus-visible svg {
+  color: var(--text-1);
+  transform: translate(2px, -2px);
+}
+.opp:hover .opp-title {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-5);
+  text-underline-offset: 4px;
+}
+.city-offers li.mine .opp-pay {
+  margin-right: var(--s-12);
+}
+.edit-opp {
+  position: absolute;
+  right: var(--s-8);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.define {
+  justify-self: start;
+}
+.who {
+  /* one line that reads as one thing: who you are, then Edit right after it, on the offers' left edge and baseline */
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.who-line {
+  color: var(--text-2);
+}
+.who-as {
+  color: var(--text-3);
+}
+.who-line strong {
+  color: var(--text-1);
+}
+.resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: calc(var(--s-12) + var(--s-4));
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-surface);
+  background: var(--veil);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background var(--quick) var(--ease);
+}
+.resume small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.resume:hover {
+  background: var(--ink-3);
+}
+.landing-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-6);
+  min-height: var(--s-16);
+  padding-bottom: var(--s-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.landing-foot p {
+  max-width: min(520px, 40vw);
+}
+/* the mark and two quiet links, spaced rather than separated by dots */
+.landing-foot .foot-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-4);
+}
+.landing-foot .recentre {
+  flex: none;
+  color: var(--text-2);
+  font-size: var(--type-caption);
+  background: var(--veil);
+}
+.confirm {
+  color: var(--text-1);
+}
+.globe-window {
+  display: none;
+}
+
+/* ───────────── The builders (who you are, your own opportunity) ───────────── */
+.builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--s-8);
+  align-items: start;
+}
+.builder-form {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.quick {
+  display: grid;
+  gap: var(--s-2);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.presets button {
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-control);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+  color: var(--text-2);
+  transition:
+    background var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.presets button:hover {
+  color: var(--text-1);
+  background: var(--ink-3);
+}
+.presets button[aria-pressed='true'] {
+  background: var(--ink-4);
+  color: var(--text-1);
+}
+/* The engine's readout beside the form: a column, set off by a hairline, not a box. */
+.effect {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: var(--s-3);
+  padding-left: var(--s-6);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.effect h3 {
+  font: italic var(--weight) var(--type-title) / var(--line-title) var(--serif);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.effect .data th,
+.effect .data td {
+  padding-top: var(--s-2);
+  padding-bottom: var(--s-2);
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: end;
+}
+.persona-editor .field input:not([type='checkbox']),
+.opp-editor .field input:not([type='checkbox']) {
+  width: 100%;
+}
+.reset {
+  justify-self: start;
+}
+.credit-line {
+  color: var(--text-2);
+}
+.credit-line .tag {
+  margin-right: var(--s-1);
+}
+.panel .two {
+  grid-template-columns: minmax(0, 1fr);
+}
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-6);
+  padding: var(--s-4) 0 0;
+  box-shadow: inset 0 1px 0 var(--line);
+  position: sticky;
+  bottom: calc(var(--s-8) * -1);
+  background: var(--ink-1);
+}
+.form-actions .grow {
+  flex: 1;
+}
+.effect-line {
+  color: var(--text-2);
+}
+.effect-line b {
+  color: var(--text-1);
+}
+.effect-line b.bad {
+  color: var(--neg);
+}
+.effect-line b.good {
+  color: var(--pos);
+}
+.persona-editor {
+  display: grid;
+  gap: var(--s-8);
+}
+.persona-editor fieldset {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.persona-editor legend {
+  font-weight: var(--weight-strong);
+  padding: 0;
+  margin-bottom: var(--s-3);
+}
+.chips-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+.chip-edit {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding-left: var(--s-3);
+  border-radius: var(--r-control);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.chip-edit input {
+  width: 40px;
+  background: none;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.obligations {
+  display: grid;
+  gap: var(--s-2);
+}
+.obligations li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 96px 104px 84px var(--target);
+  gap: var(--s-2);
+  align-items: center;
+}
+.obligations select {
+  padding-left: var(--s-2);
+}
+.obligations input {
+  width: 100%;
+}
+.office-picker {
+  display: grid;
+  gap: var(--s-3);
+}
+.office-picker canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-control);
+  cursor: crosshair;
+}
+
+/* ───────────── The deck: one life in its city ───────────── */
+.deck {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr) 0;
+  grid-template-rows: var(--strip) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'strip strip strip'
+    'rail stage panel'
+    'rail tape tape';
+  background: var(--ink-0);
+}
+.deck.with-panel {
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--panel);
+}
+.strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  padding: 0 var(--s-3) 0 var(--s-6);
+  background: var(--ink-1);
+  box-shadow: inset 0 -1px 0 var(--line);
+  min-width: 0;
+}
+.strip .brand .brand-by {
+  display: none;
+}
+.identity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-control);
+  color: var(--text-1);
+  transition: background var(--quick) var(--ease);
+}
+.place:hover {
+  background: var(--ink-3);
+}
+.place svg {
+  color: var(--text-2);
+}
+.identity-city {
+  font: italic var(--weight) var(--type-title) / var(--line-title) var(--serif);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+/* the role and its "fictional" mark: on hover or focus of the place, never at rest */
+.identity-role {
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity var(--quick) var(--ease);
+}
+.identity:hover .identity-role,
+.identity:focus-within .identity-role {
+  opacity: 1;
+}
+.identity-role small {
+  color: var(--text-3);
+  font-size: inherit;
+}
+.readout-chip {
+  display: flex;
+  gap: var(--s-6);
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+.readout-chip span {
+  display: grid;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.readout-chip strong {
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.readout-chip strong.bad {
+  color: var(--neg);
+}
+.strip-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+.strip-actions {
+  margin-left: auto;
+}
+.life-switch select {
+  max-width: 200px;
+}
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  background: var(--ink-1);
+  box-shadow: inset -1px 0 0 var(--line);
+  overflow-y: auto;
+}
+.rail-item {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-1);
+  min-height: 56px;
+  padding: var(--s-2) 0;
+  border-radius: var(--r-control);
+  color: var(--text-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  text-align: center;
+  transition:
+    color var(--quick) var(--ease),
+    background var(--quick) var(--ease);
+}
+.rail-item:hover {
+  color: var(--text-1);
+  background: var(--ink-3);
+}
+.rail-item[aria-pressed='true'] {
+  color: var(--text-1);
+  background: var(--ink-4);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.rail-item.ask {
+  margin-top: auto;
+}
+.rail-item .short,
+.rail-item.more {
+  display: none;
+}
+/* icons carry navigation: the name shows on the open instrument, and on every item while the pointer or focus is on
+   the rail (one gesture reveals all of them); it is always the accessible name */
+.rail-item .long {
+  opacity: 0;
+  transition: opacity var(--quick) var(--ease);
+}
+.rail-item[aria-pressed='true'] .long,
+.rail:hover .long,
+.rail:focus-within .long {
+  opacity: 1;
+}
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ink-0);
+}
+/* The caption over the world sits on a scrim, so it stays legible over bright imagery. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 200px;
+  background: linear-gradient(180deg, var(--scrim), transparent);
+  pointer-events: none;
+}
+.deck.leaving .stage::after,
+.deck.leaving .hud,
+.deck.leaving .view-controls {
+  opacity: 0;
+  transition: opacity calc(var(--calm) * 2) var(--ease);
+}
+.tape-dock {
+  grid-area: tape;
+  min-width: 0;
+}
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--ink-1);
+  box-shadow: inset 1px 0 0 var(--line);
+  animation: panel-in var(--calm) var(--ease);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--s-4));
+  }
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--s-16);
+  padding: 0 var(--s-3) 0 var(--s-6);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.panel-head h2 {
+  font: italic var(--weight) var(--type-title) / var(--line-title) var(--serif);
+  letter-spacing: -0.01em;
+}
+.panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  padding: var(--s-6) var(--s-8) var(--s-16);
+}
+/* one hero per surface: a figure (29 px) or one short sentence, then a few rows or one chart, then More */
+.hero {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  color: var(--text-2);
+}
+.figure {
+  font-size: var(--type-figure);
+  line-height: var(--line-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+.figure.bad {
+  color: var(--neg);
+}
+.hero-block {
+  display: grid;
+  gap: var(--s-1);
+}
+.hero-sub {
+  color: var(--text-2);
+}
+.hero-line {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  color: var(--text-1);
+}
+/* the one-word honesty mark where a claim is made; the full statement is one tap away */
+.mark {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  padding: 0 var(--s-1);
+  background: var(--veil);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+  white-space: nowrap;
+}
+.panel-lede {
+  color: var(--text-2);
+}
+.panel-lede strong {
+  color: var(--text-1);
+}
+.section {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.section-head h3 {
+  font-weight: var(--weight-strong);
+}
+.section-head .muted {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+}
+
+/* ───────────── The world: labels, the person, the view controls ───────────── */
+.world {
+  position: absolute;
+  inset: 0;
+}
+.world > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.view-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+}
+.world.multi .view-grid {
+  gap: 0;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+}
+.world.multi.n3 .view-grid {
+  --cols: 3;
+}
+.world.multi.n4 .view-grid {
+  --cols: 4;
+}
+.viewport {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.world.multi .viewport {
+  outline: 2px solid var(--ink-0);
+}
+.life-a {
+  --life: var(--life-a);
+}
+.life-b {
+  --life: var(--life-b);
+}
+.life-c {
+  --life: var(--life-c);
+}
+.life-d {
+  --life: var(--life-d);
+}
+.geo-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.geo-label[hidden] {
+  display: none;
+}
+.geo-label .mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-point);
+  background: var(--text-1);
+  box-shadow: 0 0 0 2px var(--ink-0);
+}
+.geo-label.place:not(.home):not(.work) .mark {
+  width: 6px;
+  height: 6px;
+  background: var(--text-2);
+}
+.tag-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  background: var(--veil);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  white-space: nowrap;
+  max-width: 240px;
+  pointer-events: auto;
+  transition: background var(--quick) var(--ease);
+}
+/* the plate is drawn small (24 px); its target is a full one */
+button.tag-label::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--target) - var(--s-6)) / -2) 0;
+}
+button.tag-label {
+  min-width: var(--target);
+  justify-content: center;
+}
+button.tag-label:hover {
+  background: var(--ink-4);
+}
+.tag-label .kind {
+  color: var(--text-2);
+}
+.tag-label .name {
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.geo-label.place:not(.home):not(.work) .tag-label .kind {
+  color: var(--text-1);
+}
+.geo-label .pin-dot {
+  display: none;
+}
+.geo-label.traveler {
+  z-index: 1;
+}
+.geo-label.traveler i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-point);
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--accent-ink),
+    0 0 0 8px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.world.multi .geo-label.traveler i {
+  width: 10px;
+  height: 10px;
+  background: var(--life);
+  box-shadow:
+    0 0 0 2px var(--ink-0),
+    0 0 0 6px color-mix(in srgb, var(--life) 30%, transparent);
+}
+.track-target {
+  position: absolute;
+  left: calc(var(--target) / -2);
+  top: calc(var(--target) / -2);
+  width: var(--target);
+  height: var(--target);
+  border-radius: var(--r-point);
+  pointer-events: auto;
+}
+/* View controls sit on the stage's left edge: opening a panel on the right never moves them. */
+.view-controls {
+  position: absolute;
+  left: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: calc(100% - var(--s-8));
+}
+/* which camera: one segmented control, a choice among peers */
+.camera-toggle {
+  display: none;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border-radius: var(--r-surface);
+  color: var(--text-1);
+  background: var(--veil);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.camera-toggle[aria-expanded='true'] {
+  background: var(--ink-4);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.camera,
+.map-controls {
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-surface);
+  background: var(--veil);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.camera button,
+.map-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-control);
+  color: var(--text-2);
+  transition:
+    background var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.camera button:hover,
+.map-controls button:hover {
+  color: var(--text-1);
+  background: var(--ink-3);
+}
+.camera button[aria-pressed='true'] {
+  background: var(--ink-4);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.camera button {
+  padding: 0;
+}
+.camera button span {
+  display: none;
+}
+.camera button[aria-pressed='true'] {
+  padding: 0 var(--s-3);
+}
+.camera button[aria-pressed='true'] span {
+  display: inline;
+}
+/* handling the map: a small vertical cluster on the world's right edge, where map users look for it */
+.map-controls {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-8);
+  z-index: 2;
+  flex-direction: column;
+}
+.map-controls button {
+  padding: 0;
+}
+.map-controls .dimension {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+}
+.view-controls :focus-visible,
+.map-controls :focus-visible {
+  outline-color: var(--text-1);
+  box-shadow: 0 0 0 4px var(--ink-0);
+}
+.attribution {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  padding: 0 var(--s-1);
+  background: var(--veil);
+  white-space: nowrap;
+}
+.attribution a,
+.attribution .link {
+  color: inherit;
+  /* a full target around each link of the credit line */
+  padding: var(--s-4) 0;
+}
+.attribution .link {
+  display: inline;
+  min-height: 0;
+  min-width: 0;
+  font: inherit;
+  /* a button lays out as an inline block: the negative margin takes back the target's padding, so the line keeps
+     the height of its text while the target stays 48 px tall */
+  margin: calc(var(--s-4) * -1) 0;
+}
+.building {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: var(--ink-1);
+  z-index: 3;
+  text-align: center;
+  padding: var(--s-6);
+}
+.fallback-note {
+  position: absolute;
+  left: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 2;
+  max-width: 320px;
+  color: var(--text-2);
+  background: var(--veil);
+  padding: var(--s-2) var(--s-3);
+}
+.flat-map {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink-2);
+}
+.flat-map > div {
+  position: relative;
+}
+.flat-map canvas {
+  position: absolute;
+  inset: 0;
+}
+.viewport-title {
+  position: absolute;
+  left: var(--s-2);
+  top: var(--s-2);
+  pointer-events: auto;
+  max-width: calc(100% - var(--s-4));
+  min-height: var(--target);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  background: var(--veil);
+  transition: background var(--quick) var(--ease);
+}
+.viewport-title:hover {
+  background: var(--ink-4);
+}
+.vt {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.life-key {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: var(--life);
+  color: var(--ink-0);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  font-weight: var(--weight-strong);
+}
+.vt strong {
+  display: block;
+  font-weight: var(--weight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The caption over the world: where, when, what. */
+.hud {
+  position: absolute;
+  left: var(--s-6);
+  top: var(--s-4);
+  z-index: 2;
+  max-width: min(46ch, 50%);
+  pointer-events: none;
+  text-shadow: 0 1px 12px var(--ink-0);
+}
+
+.hud-time {
+  font: italic var(--weight) var(--type-clock) / var(--line-clock) var(--serif);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+.hud-what {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+}
+
+/* ───────────── The clock tape ───────────── */
+.tape {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-6);
+  padding: var(--s-3) var(--s-4) 0 var(--s-4);
+  background: var(--ink-1);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.tape-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.play {
+  width: var(--target);
+  height: var(--target);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: var(--text-1);
+  color: var(--ink-1);
+  transition: background var(--quick) var(--ease);
+}
+.play:hover {
+  background: var(--text-2);
+}
+.speed {
+  min-width: var(--target);
+  min-height: var(--target);
+  border-radius: var(--r-control);
+  color: var(--text-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--quick) var(--ease),
+    color var(--quick) var(--ease);
+}
+.speed:hover {
+  color: var(--text-1);
+  background: var(--ink-3);
+}
+.tape-track {
+  min-width: 0;
+  padding-top: var(--s-3);
+}
+.tape-lane {
+  position: relative;
+}
+.tracks {
+  display: grid;
+  gap: var(--s-1);
+}
+.track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+}
+.track:has(.track-name) {
+  grid-template-columns: var(--name-column) minmax(0, 1fr);
+}
+.track-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.track-name i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--life);
+}
+.track-body {
+  position: relative;
+  min-width: 0;
+}
+.ribbon,
+.season-strip {
+  display: block;
+  width: 100%;
+  height: 20px;
+}
+.tape.multi .ribbon,
+.tape.multi .season-strip {
+  height: 12px;
+}
+.ribbon-names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ribbon-names span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding-left: var(--s-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-body);
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ribbon-names .tone-work,
+.ribbon-names .tone-out {
+  color: var(--ink-1);
+}
+.tone-sleep {
+  fill: var(--ink-4);
+  --tone: var(--ink-4);
+}
+.tone-home {
+  fill: var(--ink-5);
+  --tone: var(--ink-5);
+}
+.tone-work {
+  fill: var(--text-2);
+  --tone: var(--text-2);
+}
+.tone-out {
+  fill: var(--text-1);
+  --tone: var(--text-1);
+}
+.tone-travel {
+  fill: var(--accent);
+  --tone: var(--accent);
+}
+.season-strip .pos {
+  fill: var(--ink-5);
+}
+.season-strip .evt {
+  fill: var(--text-2);
+}
+.season-strip .neg {
+  fill: var(--neg);
+}
+.season-strip .zero {
+  stroke: var(--text-3);
+  stroke-width: 0.6;
+}
+/* The playhead is "now": the accent, a point above a line the height of the lane, never over the hour names.
+   The range input under it carries the interaction; its own thumb is invisible. */
+.playhead {
+  position: absolute;
+  top: calc(var(--s-2) * -1);
+  bottom: calc(var(--s-1) * -1);
+  left: calc(var(--lane-x, 0px) + (100% - var(--lane-x, 0px)) * var(--at, 0));
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--ink-1);
+  pointer-events: none;
+  z-index: 3;
+}
+.playhead::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-point);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--ink-1);
+}
+.scrub:focus-visible ~ .playhead {
+  box-shadow: 0 0 0 2px var(--text-1);
+}
+.tape.multi .tape-lane {
+  --lane-x: calc(var(--name-column) + var(--s-3));
+}
+.scrub {
+  position: absolute;
+  /* the lane's target grows upward into the tape's padding, never down over the hour marks */
+  top: calc(var(--s-6) * -1);
+  bottom: calc(var(--s-1) * -1);
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: auto !important;
+  z-index: 2;
+}
+.tape.multi .scrub {
+  left: calc(var(--name-column) + var(--s-3));
+  width: calc(100% - var(--name-column) - var(--s-3));
+}
+.scrub::-webkit-slider-runnable-track {
+  background: transparent !important;
+  height: 100%;
+}
+.scrub::-webkit-slider-thumb {
+  width: 2px !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.scrub::-moz-range-track {
+  background: transparent;
+}
+.scrub::-moz-range-progress {
+  background: transparent;
+}
+.scrub::-moz-range-thumb {
+  width: 2px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tape-ticks {
+  position: relative;
+  height: var(--target);
+}
+.tape.multi .tape-ticks {
+  margin-left: calc(var(--name-column) + var(--s-3));
+}
+.tape-ticks > * {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tape-ticks span {
+  padding-top: var(--s-1);
+}
+.tape-ticks button {
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: var(--s-1) var(--s-2) 0;
+  align-content: start;
+  display: grid;
+  justify-items: center;
+  border-radius: var(--r-control);
+  transition: color var(--quick) var(--ease);
+}
+.tape-ticks button:hover {
+  color: var(--text-1);
+}
+.tape-day {
+  display: grid;
+  justify-items: end;
+}
+.day-step {
+  display: flex;
+  align-items: center;
+}
+.day-name {
+  display: grid;
+  text-align: center;
+  min-width: 96px;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.day-name strong {
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  color: var(--text-1);
+}
+.tape-day .weather {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--s-6);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ───────────── Inside the panels ───────────── */
+.tone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.tone-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.tone-legend li::before {
+  content: '';
+  width: 12px;
+  height: 8px;
+  background: var(--tone);
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+.jumps .field-label {
+  width: 100%;
+}
+.agenda {
+  display: grid;
+}
+.agenda li button {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s-4);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-2) var(--s-2) var(--s-2) 0;
+  border-radius: var(--r-control);
+  position: relative;
+  transition: background var(--quick) var(--ease);
+}
+.agenda li button::before {
+  content: '';
+  position: absolute;
+  left: 78px;
+  top: var(--s-3);
+  bottom: var(--s-3);
+  width: 3px;
+  background: var(--tone);
+}
+.agenda li button:hover {
+  background: var(--ink-2);
+}
+/* now is the accent: the activity in progress carries it on its time */
+.agenda li.now .when {
+  color: var(--accent);
+}
+.agenda li.now .what {
+  color: var(--text-1);
+}
+.agenda .when {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  text-align: right;
+}
+.agenda .what {
+  padding-left: var(--s-2);
+}
+.agenda .what small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  margin-top: var(--s-1);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+}
+.leg {
+  flex: none;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.legs .leg + .leg::before {
+  content: '→ ';
+  color: var(--text-3);
+}
+.leg-meta {
+  width: 100%;
+  color: var(--text-3);
+}
+.events {
+  color: var(--text-1);
+}
+.homes {
+  display: grid;
+}
+.your-home {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-3) 0;
+  box-shadow:
+    inset 0 1px 0 var(--line),
+    inset 0 -1px 0 var(--line);
+}
+.homes .home {
+  display: grid;
+  gap: var(--s-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.home-main {
+  display: grid;
+  grid-template-columns: var(--s-6) minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: start;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-3) var(--s-2) var(--s-3) 0;
+  border-radius: var(--r-control);
+  transition: background var(--quick) var(--ease);
+}
+.home-main:hover {
+  background: var(--ink-2);
+}
+.home.open .home-main {
+  background: var(--ink-4);
+  padding-left: var(--s-2);
+}
+.rank {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.home-name small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.home-rent {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.home-rent small {
+  color: var(--text-2);
+  font-size: var(--type-caption);
+  margin-left: var(--s-1);
+}
+.home-current {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-1);
+}
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 0 var(--s-3) var(--s-8);
+}
+.home-detail {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-2) 0 var(--s-4) var(--s-8);
+}
+/* the opened home's hero: what it costs and how far it is, at lead size (the panel's own hero stays the largest) */
+.home-hero {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  color: var(--text-1);
+}
+/* its rent is in the hero now, so the row does not say it twice (hidden, not removed: nothing moves) */
+.home.open .home-rent {
+  visibility: hidden;
+}
+.score-parts {
+  display: grid;
+  gap: var(--s-1);
+}
+.score-part,
+.score-total,
+.timeuse > div,
+.weights > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--s-6);
+  color: var(--text-2);
+}
+.score-part i,
+.timeuse i,
+.weights i {
+  display: block;
+  height: 6px;
+  /* the bar on its track: zero and the full scale are always visible */
+  background: linear-gradient(90deg, var(--text-2) calc(var(--v, 0) * 100%), var(--ink-3) 0);
+}
+.score-part b,
+.score-total b,
+.timeuse b,
+.weights b {
+  font-weight: var(--weight);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+.score-total {
+  box-shadow: inset 0 1px 0 var(--line);
+  padding-top: var(--s-1);
+}
+.why,
+.versus,
+.provenance {
+  color: var(--text-2);
+}
+.versus,
+.provenance {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+}
+.preview-bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--s-3);
+  margin: 0 calc(var(--s-3) * -1);
+  padding: var(--s-4);
+  border-radius: var(--r-surface);
+  background: var(--ink-3);
+  color: var(--text-2);
+  box-shadow: var(--shadow);
+}
+.preview-bar strong {
+  color: var(--text-1);
+}
+table.means tbody tr {
+  transition: background var(--quick) var(--ease);
+}
+table.means .row-pick {
+  min-height: var(--target);
+  width: 100%;
+  text-align: left;
+  color: var(--text-1);
+}
+table.means tr:hover {
+  background: var(--ink-2);
+}
+table.means tr.picked {
+  background: var(--ink-4);
+}
+table.means tr.picked th,
+table.means tr.picked td,
+table.means tr.picked .row-pick {
+  color: var(--text-1);
+}
+table.means tr.picked th:first-child {
+  padding-left: var(--s-2);
+}
+table.means tr.picked td:last-child {
+  padding-right: var(--s-2);
+}
+table.means td,
+table.means th {
+  vertical-align: middle;
+}
+table.means .yours {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-3);
+}
+table.means tr.picked .yours {
+  color: var(--text-2);
+}
+.trip,
+.steps,
+.moments {
+  display: grid;
+}
+/* how each way of travelling is drawn on the map: the line, not its colour, carries the mode */
+.line-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.line-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.line-legend li::before {
+  content: '';
+  width: 20px;
+  height: 2px;
+  background: var(--text-1);
+}
+.line-legend .walk::before {
+  background: repeating-linear-gradient(90deg, var(--text-1) 0 2px, transparent 2px 5px);
+}
+.line-legend .bike::before {
+  background: repeating-linear-gradient(90deg, var(--text-1) 0 4px, transparent 4px 7px);
+}
+.line-legend .bus::before {
+  background: repeating-linear-gradient(90deg, var(--text-1) 0 8px, transparent 8px 11px);
+}
+.line-legend .train::before {
+  height: 6px;
+  background: linear-gradient(var(--text-1) 0 2px, transparent 2px 4px, var(--text-1) 4px 6px);
+}
+.trip li,
+.steps li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.trip .when,
+.steps .when,
+.moments .when {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.trip small,
+.steps small,
+.moments small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.moments li button {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-2);
+  border-radius: var(--r-control);
+  transition: background var(--quick) var(--ease);
+}
+.moments li button:hover {
+  background: var(--ink-2);
+}
+.moments li.now .when {
+  color: var(--accent);
+}
+.moments li.money.down span:last-child {
+  color: var(--neg);
+}
+.moments li.money.up span:last-child {
+  color: var(--pos);
+}
+.timeuse,
+.weights {
+  display: grid;
+  gap: var(--s-1);
+}
+.assumptions {
+  display: grid;
+  gap: var(--s-3);
+}
+.records {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.records li {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.records small,
+.record-basis {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.records code {
+  font-family: var(--mono);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-1);
+  word-break: break-all;
+}
+.conf {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.conf.statute {
+  color: var(--text-1);
+}
+table.ledger caption {
+  padding-top: var(--s-1);
+}
+.home-commute {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.dip {
+  display: grid;
+  gap: var(--s-3);
+  color: var(--text-2);
+}
+.dip strong {
+  color: var(--text-1);
+}
+.dip-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 var(--s-6);
+}
+.dip-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.dip-list b {
+  font-weight: var(--weight);
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+h4.sub {
+  font-weight: var(--weight-strong);
+  margin-top: var(--s-2);
+}
+.rules {
+  display: grid;
+  gap: var(--s-3);
+}
+.rules p {
+  color: var(--text-2);
+}
+
+/* ───────────── Charts ───────────── */
+.chart {
+  display: grid;
+  gap: var(--s-2);
+  position: relative;
+}
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.chart-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.chart figcaption {
+  color: var(--text-2);
+}
+.chart .tick text,
+.chart text.tick,
+.chart .axis-title,
+.chart .direct {
+  font-size: var(--type-caption);
+  fill: var(--text-2);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.chart .zero-label {
+  fill: var(--text-1);
+}
+.chart .direct {
+  fill: var(--text-1);
+  paint-order: stroke;
+  stroke: var(--ink-1);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .zero {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+.chart .below {
+  fill: color-mix(in srgb, var(--neg) 8%, transparent);
+}
+.balance .band {
+  fill: color-mix(in srgb, var(--text-1) 14%, transparent);
+}
+.balance .compare {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.balance .line {
+  fill: none;
+  stroke: var(--text-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.balance .today {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.balance .low {
+  fill: var(--neg);
+  stroke: var(--ink-1);
+  stroke-width: 2;
+}
+.balance .low-label {
+  fill: var(--neg);
+}
+.chart .cross line {
+  stroke: var(--text-2);
+  stroke-width: 1;
+}
+.chart .cross circle {
+  fill: var(--text-1);
+  stroke: var(--ink-1);
+  stroke-width: 2;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
+  min-height: var(--s-6);
+  color: var(--text-2);
+}
+.readout strong {
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+/* the plans tried are a faint texture; the front and the named plans carry the chart */
+.pareto .dot {
+  fill: var(--text-3);
+  opacity: 0.22;
+}
+.pareto .dot.infeasible {
+  opacity: 0.1;
+}
+.balance .note line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.balance .note circle {
+  fill: var(--text-1);
+  stroke: var(--ink-1);
+  stroke-width: 2;
+}
+.pareto .note line {
+  stroke: var(--text-2);
+  stroke-width: 1;
+}
+.pareto .target {
+  fill: transparent;
+}
+.pareto .hit {
+  cursor: pointer;
+}
+.pareto .front {
+  fill: var(--ink-1);
+  stroke: var(--text-1);
+  stroke-width: 1.5;
+}
+.pareto .front.picked {
+  fill: var(--text-1);
+  stroke: var(--ink-1);
+  stroke-width: 2;
+}
+.pareto .current {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+}
+.pareto .hit:hover .front:not(.picked) {
+  fill: var(--ink-4);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--s-2);
+  vertical-align: -1px;
+}
+.legend .k-front {
+  border-radius: var(--r-point);
+  box-shadow: inset 0 0 0 1.5px var(--text-1);
+}
+.legend .k-picked {
+  border-radius: var(--r-point);
+  background: var(--text-1);
+}
+.legend .k-dot {
+  border-radius: var(--r-point);
+  background: var(--text-3);
+  transform: scale(0.5);
+}
+.legend .k-current {
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+.expand {
+  justify-self: start;
+}
+.pareto-big {
+  display: grid;
+  gap: var(--s-6);
+}
+.axes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.front-list {
+  display: grid;
+  max-height: 264px;
+  overflow-y: auto;
+}
+.front-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-2);
+  border-radius: var(--r-control);
+  transition: background var(--quick) var(--ease);
+}
+.front-list button:hover {
+  background: var(--ink-2);
+}
+.front-list li.on button {
+  background: var(--ink-4);
+}
+.front-list li.on .front-vals {
+  color: var(--text-1);
+}
+.front-name small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.front-vals {
+  display: grid;
+  justify-items: end;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+/* A card is a thing the person can take: a plan, a home, a life. */
+.choice-card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-surface);
+  background: var(--ink-2);
+}
+.choice-card h4 {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  font-weight: var(--weight);
+}
+.choice-card h4 small {
+  font-size: var(--type-body);
+  color: var(--text-2);
+  margin-left: var(--s-2);
+}
+.duel {
+  display: grid;
+  gap: var(--s-3);
+}
+.duel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.duel-option {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  border-radius: var(--r-surface);
+  background: var(--ink-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  transition: background var(--quick) var(--ease);
+}
+.duel-option:hover {
+  background: var(--ink-4);
+}
+.duel-option b {
+  font: italic var(--weight) var(--type-title) / var(--line-title) var(--serif);
+  color: var(--text-1);
+  margin-bottom: var(--s-1);
+}
+.duel-option span {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.duel-option strong {
+  color: var(--text-1);
+  font-weight: var(--weight);
+  font-variant-numeric: tabular-nums;
+}
+.plans {
+  display: grid;
+}
+.plan-head {
+  display: grid;
+  grid-template-columns: var(--s-6) minmax(0, 1fr);
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-2);
+  border-radius: var(--r-control);
+  transition: background var(--quick) var(--ease);
+}
+.plan-head small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.plan-head:hover {
+  background: var(--ink-2);
+}
+.plans li.on .plan-head {
+  background: var(--ink-4);
+}
+table.compare th[scope='row'] {
+  white-space: nowrap;
+}
+
+/* ───────────── Ask REACH ───────────── */
+.providers {
+  display: grid;
+  gap: var(--s-1);
+}
+.provider {
+  display: grid;
+  grid-template-columns: var(--s-4) minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: var(--target);
+  padding: var(--s-3);
+  border-radius: var(--r-control);
+  color: var(--text-2);
+}
+.provider:hover {
+  background: var(--ink-3);
+}
+.provider:has(input:checked) {
+  background: var(--ink-4);
+  color: var(--text-1);
+}
+.provider input {
+  border-radius: var(--r-point);
+}
+.provider input:checked {
+  box-shadow: inset 0 0 0 5px var(--text-1);
+}
+.provider small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.provider.off {
+  color: var(--text-2);
+  cursor: default;
+}
+.key-form {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-surface);
+  background: var(--ink-2);
+}
+.key-form > label:not(.check) {
+  display: grid;
+  gap: var(--s-1);
+}
+.key-form .row {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+}
+.suggestions {
+  display: grid;
+  gap: 0;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.suggestions .chip {
+  justify-content: space-between;
+  text-align: left;
+  min-height: var(--target);
+  padding: var(--s-2) 0;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+  color: var(--text-1);
+}
+.suggestions .chip:hover:not(:disabled) {
+  background: none;
+  color: var(--text-1);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-5);
+  text-underline-offset: 3px;
+}
+.ask-box {
+  position: relative;
+}
+.ask-box textarea {
+  width: 100%;
+  min-height: calc(var(--s-16) + var(--s-4));
+  padding: var(--s-3) calc(var(--target) + var(--s-4)) var(--s-3) var(--s-3);
+  resize: vertical;
+  display: block;
+}
+.send {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  background: var(--text-1);
+  color: var(--ink-1);
+}
+.send:hover:not(:disabled) {
+  background: var(--text-2);
+  color: var(--ink-1);
+}
+.live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-1);
+}
+.live-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-point);
+  background: var(--text-1);
+  animation: blink calc(var(--calm) * 3) var(--ease) infinite alternate;
+}
+@keyframes blink {
+  to {
+    opacity: 0.2;
+  }
+}
+.trace {
+  display: grid;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+}
+.trace li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.trace .who {
+  color: var(--text-2);
+}
+.trace .what code {
+  display: block;
+  font-family: var(--mono);
+  color: var(--text-2);
+  word-break: break-all;
+  margin-top: var(--s-1);
+}
+.trace .ms {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.trace li.fail .what {
+  color: var(--neg);
+}
+.trace li.running .what::after {
+  content: ' …';
+  color: var(--text-2);
+}
+.trace li.final.ok .what {
+  color: var(--pos);
+}
+.answer {
+  display: grid;
+  gap: var(--s-3);
+}
+.answered-by {
+  color: var(--text-2);
+}
+.answered-by strong {
+  color: var(--text-1);
+}
+.grounding {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.grounding.ok {
+  color: var(--pos);
+}
+.grounding.bad {
+  color: var(--neg);
+}
+.answer-text {
+  font-size: var(--type-lead);
+  line-height: var(--line-lead);
+  white-space: pre-wrap;
+}
+.answer-actions {
+  display: grid;
+  gap: var(--s-2);
+}
+/* each option is one row: what it is, its figures, its own action */
+.options {
+  display: grid;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.option-what {
+  display: grid;
+  min-width: 0;
+}
+.option-what strong {
+  font-weight: var(--weight);
+}
+.option-figures {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+.option-what small {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.answer-details {
+  display: grid;
+  gap: var(--s-3);
+}
+.mini {
+  display: grid;
+  gap: var(--s-2);
+  color: var(--text-2);
+}
+.mini strong {
+  color: var(--text-1);
+  font-weight: var(--weight);
+}
+.mini small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.chapter h4 {
+  margin-bottom: var(--s-1);
+}
+.chapter p {
+  color: var(--text-2);
+}
+
+/* ───────────── Parallel lives ───────────── */
+.deck.parallel {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--strip) minmax(240px, 36vh) auto minmax(0, 1fr);
+  grid-template-areas: 'strip' 'stage' 'tape' 'comparison';
+}
+.comparison {
+  grid-area: comparison;
+  overflow-y: auto;
+  padding: var(--s-6) var(--s-6) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  background: var(--ink-1);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.comparison > * {
+  /* a scrolling table inside a scrolling column would otherwise shrink to nothing */
+  flex: none;
+}
+.comparison-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--s-4);
+}
+.comparison-head h2 {
+  font: italic var(--weight) var(--type-title) / var(--line-title) var(--serif);
+  letter-spacing: -0.01em;
+}
+.comparison-add {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-6);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.add-life {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s-2);
+}
+.add-life .field {
+  min-width: 176px;
+}
+.verdict {
+  display: grid;
+  gap: var(--s-1);
+  color: var(--text-2);
+  max-width: 72em;
+}
+.verdict li {
+  display: flex;
+  gap: var(--s-2);
+  align-items: baseline;
+}
+.verdict .life-key {
+  transform: translateY(var(--s-1));
+}
+.verdict strong {
+  color: var(--text-1);
+  font-weight: var(--weight);
+}
+table.versus {
+  table-layout: fixed;
+}
+table.versus thead th:first-child {
+  width: 216px;
+}
+table.versus th[scope='col'] {
+  vertical-align: bottom;
+}
+table.versus tbody th {
+  white-space: nowrap;
+}
+.col-head > span:nth-child(2) {
+  min-width: 0;
+}
+.col-head small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+  white-space: normal;
+}
+table.versus td,
+table.versus tbody th {
+  vertical-align: middle;
+}
+/* each value sits under its life's key, so a column reads straight down from its head */
+table.versus td.num {
+  text-align: left;
+  padding-left: var(--s-2);
+}
+.col-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-1);
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+}
+.col-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.versus-more {
+  justify-self: start;
+}
+
+/* ───────────── Narrower desktops ───────────── */
+@media (max-width: 1600px) {
+  .deck:has(.life-switch) .strip .brand-word,
+  .deck:has(.life-switch) .identity-role small {
+    display: none;
+  }
+}
+/* The top bar yields in a fixed order as the window narrows: the role line truncates, then goes (below 1280);
+   then the buttons lose their words (below 1180); then the third figure (below 980). The city's name, the two
+   money figures and every action stay. */
+@media (max-width: 1280px) {
+  .intro h1 {
+    font-size: var(--type-clock);
+    line-height: var(--line-clock);
+  }
+  .identity-role {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .strip .hide-sm {
+    display: none;
+  }
+  .strip-actions .ghost {
+    padding: 0;
+    min-width: var(--target);
+  }
+  :root {
+    --panel: 384px;
+  }
+  .camera span {
+    display: none;
+  }
+  .camera button {
+    padding: 0;
+  }
+  .world.multi.n4 .view-grid {
+    --cols: 2;
+  }
+}
+@media (max-width: 980px) {
+  .hide-sm {
+    display: none;
+  }
+  .readout-chip span:last-child {
+    display: none;
+  }
+}
+
+/* ───────────── Phone: designed for one thumb and a narrow column ───────────── */
+@media (max-width: 760px) {
+  /* The landing is a normal document that scrolls by touch; the globe shows through a window at its top. */
+  .landing {
+    pointer-events: auto;
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 0 max(var(--edge), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--edge), env(safe-area-inset-left));
+  }
+  .landing-top {
+    min-height: var(--s-16);
+    padding-top: env(safe-area-inset-top);
+  }
+  .brand-by {
+    display: none;
+  }
+  .globe-window {
+    display: block;
+    height: 38svh;
+    width: 100%;
+    cursor: pointer;
+  }
+  .intro {
+    width: 100%;
+    padding: var(--s-6) 0 var(--s-8);
+    position: relative;
+    gap: var(--s-6);
+  }
+  .intro::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--s-12) * -1) calc(var(--edge) * -1) 0;
+    background: linear-gradient(180deg, transparent, var(--ink-0) var(--s-12));
+    z-index: -1;
+  }
+  .intro h1 {
+    font-size: var(--type-clock);
+    line-height: var(--line-clock);
+  }
+  .city-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(var(--edge) * -1);
+    padding: 0 var(--edge);
+    scrollbar-width: none;
+  }
+  .city-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .opp-title,
+  .opp-pay {
+    font-size: var(--type-body);
+    line-height: var(--line-body);
+  }
+  .opp-title small,
+  .opp-pay small {
+    font-size: var(--type-caption);
+    line-height: var(--line-caption);
+  }
+  .landing-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--s-4) 0 var(--s-6);
+  }
+  .landing-foot p {
+    max-width: none;
+  }
+  .pin {
+    pointer-events: none;
+  }
+  .pin .pin-name {
+    font-size: var(--type-caption);
+    line-height: var(--line-caption);
+  }
+
+  .deck,
+  .deck.with-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--strip) minmax(0, 1fr) auto 64px;
+    grid-template-areas: 'strip' 'stage' 'tape' 'rail';
+  }
+  .deck.with-panel {
+    grid-template-rows: var(--strip) 36svh auto minmax(0, 1fr) 64px;
+    grid-template-areas: 'strip' 'stage' 'tape' 'panel' 'rail';
+  }
+  .strip {
+    gap: var(--s-3);
+    padding: 0 var(--s-2) 0 var(--s-4);
+  }
+  .strip .brand-word,
+  .readout-chip {
+    display: none;
+  }
+  .identity + .strip-actions,
+  .readout-chip + .strip-actions {
+    margin-left: auto;
+  }
+  .strip-actions {
+    gap: var(--s-1);
+  }
+  .strip-actions .ghost {
+    padding: 0;
+    width: var(--target);
+    box-shadow: none;
+  }
+  .life-switch {
+    display: none;
+  }
+  .rail {
+    flex-direction: row;
+    gap: 0;
+    padding: var(--s-1) var(--s-1) calc(var(--s-1) + env(safe-area-inset-bottom));
+    box-shadow: inset 0 1px 0 var(--line);
+    overflow: hidden;
+  }
+  .rail {
+    justify-content: space-between;
+  }
+  /* sized by their labels, never narrower than a thumb */
+  .rail-item {
+    flex: 1 1 auto;
+    min-width: var(--target);
+    min-height: var(--s-12);
+    padding: var(--s-1) 0;
+    letter-spacing: -0.02em;
+  }
+  .rail-item .long {
+    display: none;
+  }
+  .rail-item .short {
+    display: block;
+  }
+  .rail-item.ask {
+    margin-top: 0;
+  }
+  .panel {
+    box-shadow: inset 0 1px 0 var(--line);
+    animation: none;
+  }
+  .panel-head {
+    min-height: var(--s-12);
+    padding: 0 var(--s-1) 0 var(--s-4);
+  }
+  .panel-body {
+    padding: var(--s-4) var(--s-4) var(--s-8);
+  }
+  .hud {
+    left: var(--s-4);
+    top: var(--s-3);
+    max-width: 70%;
+  }
+  .hud-where {
+    font-size: var(--type-caption);
+    line-height: var(--line-caption);
+  }
+  .hud-time {
+    font-size: var(--type-title);
+    line-height: var(--line-title);
+  }
+  .hud-what {
+    font-size: var(--type-body);
+    line-height: var(--line-body);
+  }
+  /* above the one-line credit (16 px) with the same 8 px of air, so the camera never covers the credit */
+  .view-controls {
+    left: var(--s-2);
+    bottom: var(--s-6);
+    gap: var(--s-2);
+  }
+  .map-controls .zoom-step {
+    display: none;
+  }
+  .map-controls {
+    right: var(--s-2);
+    bottom: var(--s-8);
+  }
+  .camera button {
+    padding: 0;
+  }
+  .camera span {
+    display: none;
+  }
+  .credit-long {
+    display: none;
+  }
+  .tag-label .name {
+    max-width: 120px;
+  }
+  .home-commute {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tape {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'controls day'
+      'track track';
+    gap: 0 var(--s-3);
+    padding: var(--s-2) var(--s-3) 0;
+  }
+  .tape-controls {
+    grid-area: controls;
+  }
+  .tape-day {
+    grid-area: day;
+    align-self: center;
+  }
+  .tape-track {
+    grid-area: track;
+  }
+  .tape-day .weather {
+    display: none;
+  }
+  .tape-ticks [data-mark='Morning'],
+  .tape-ticks [data-mark='Evening'] {
+    display: none;
+  }
+  .track:has(.track-name) {
+    grid-template-columns: var(--s-6) minmax(0, 1fr);
+  }
+  .track-name {
+    font-size: 0;
+  }
+  .tape.multi .tape-lane {
+    --lane-x: calc(var(--s-6) + var(--s-3));
+  }
+  .tape.multi .scrub {
+    left: calc(var(--s-6) + var(--s-3));
+    width: calc(100% - var(--s-6) - var(--s-3));
+  }
+  .tape.multi .tape-ticks {
+    margin-left: calc(var(--s-6) + var(--s-3));
+  }
+  .deck.parallel {
+    grid-template-rows: var(--strip) 56svh auto minmax(0, 1fr);
+  }
+  .world.multi .view-grid,
+  .world.multi.n3 .view-grid,
+  .world.multi.n4 .view-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison {
+    padding: var(--s-4);
+  }
+  .obligations li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--target);
+  }
+  .builder,
+  .pareto-big {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .effect {
+    position: static;
+    order: -1;
+    padding: 0 0 var(--s-4);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  dialog,
+  dialog.wide {
+    width: calc(100vw - var(--s-4));
+    max-height: 92svh;
+  }
+  .sheet-body {
+    padding: var(--s-4) var(--s-4) var(--s-8);
+  }
+  .form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.deck-loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink-0);
+  color: var(--text-2);
+}
+
+/* ───────────── Wave 4c: the reduced screens ───────────── */
+.choices {
+  display: grid;
+  gap: var(--s-6);
+}
+.choices h3 {
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  font-weight: var(--weight);
+  color: var(--text-2);
+  margin-bottom: var(--s-1);
+}
+.choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: calc(var(--s-12) + var(--s-2));
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  transition: background var(--quick) var(--ease);
+}
+.choice:hover {
+  background: var(--ink-3);
+}
+.choice.on {
+  background: var(--ink-4);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.choice small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}
+.answerer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+}
+.delta {
+  font-variant-numeric: tabular-nums;
+}
+
+/* on the globe, a name only for the city under the pointer (or the tab in focus): the list beside it names the
+   chosen one, and the dots say where the others are */
+.pin:not(.hot):not(:hover) .pin-name {
+  display: none;
+}
+.tape-ticks button svg {
+  display: block;
+}
+.tape-day .weather {
+  gap: var(--s-1);
+}
+.your-home {
+  box-shadow: none;
+  padding: 0;
+}
+.homes .home-main {
+  grid-template-columns: var(--s-6) minmax(0, 1fr) auto;
+  align-items: center;
+}
+.home-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  /* a tab bar of five: four instruments and More; the rest open above it */
+  .rail {
+    position: relative;
+    overflow: visible;
+    z-index: 5;
+  }
+  .rail-item.overflow {
+    display: none;
+  }
+  .rail-item.more {
+    display: grid;
+  }
+  .rail-item .long {
+    opacity: 1;
+  }
+  /* More holds the open instrument when it is one of the four behind it */
+  .rail-item.more.holds {
+    background: var(--ink-4);
+    color: var(--text-1);
+    box-shadow: inset 0 0 0 1px var(--ink-5);
+  }
+  /* sheets that belong to the thumb come from the bottom, the width of the screen less its edge */
+  dialog.bottom {
+    margin: auto auto var(--s-2);
+    width: calc(100vw - var(--s-4));
+  }
+  /* the camera: one button over the world; its five modes open above it as a list */
+  .camera-toggle {
+    display: inline-grid;
+  }
+  .view-controls .camera {
+    display: none;
+  }
+  /* beside the button, bottom-aligned with it: the phone's view is short, and the list must stay inside it */
+  .view-controls.open .camera {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: calc(100% + var(--s-2));
+    bottom: 0;
+  }
+  .view-controls.open .camera button {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    width: calc(var(--s-16) * 2 + var(--s-8));
+    padding: 0 var(--s-3);
+  }
+  .view-controls.open .camera button span {
+    display: inline;
+  }
+  .identity-role {
+    display: none;
+  }
+  .panel-body {
+    padding: var(--s-4) var(--s-4) var(--s-8);
+  }
+  /* on a phone a place is its kind; its name is one tap away (the label flies the camera there) */
+  .tag-label .name,
+  .track-label,
+  .vt small,
+  .answerer .hint {
+    display: none;
+  }
+}
+
+/* the More sheet: four rows, each an instrument with what it is for */
+.more-list {
+  display: grid;
+  gap: var(--s-1);
+}
+.more-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: calc(var(--s-12) + var(--s-2));
+  padding: 0 var(--s-3);
+  border-radius: var(--r-control);
+  color: var(--text-1);
+  text-align: left;
+  transition: background var(--quick) var(--ease);
+}
+.more-list button:hover {
+  background: var(--ink-3);
+}
+.more-list button[aria-pressed='true'] {
+  background: var(--ink-4);
+  box-shadow: inset 0 0 0 1px var(--ink-5);
+}
+.more-list svg {
+  color: var(--text-2);
+  flex: none;
+}
+.more-list small {
+  display: block;
+  font-size: var(--type-caption);
+  line-height: var(--line-caption);
+  color: var(--text-2);
+}

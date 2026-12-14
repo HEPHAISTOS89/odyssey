@@ -1,0 +1,46 @@
+{
+  "name": "odyssey-reach",
+  "version": "1.0.0",
+  "description": "An AI-powered life and opportunity simulation engine.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pages": "VITE_PUBLIC_DEMO=1 npm run build -- --base=/odyssey/ && node scripts/pages.mjs",
+    "dev": "vite --host 127.0.0.1 --port 4312 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite preview --host 127.0.0.1 --port 4312 --strictPort",
+    "serve": "node server/index.ts --port 4312",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "bench": "tsx scripts/bench.ts",
+    "geo": "tsx scripts/geo/build.ts",
+    "e2e": "playwright test",
+    "bench:graphics": "node scripts/profile.mjs",
+    "qa:crawl": "node scripts/qa/crawl.mjs",
+    "qa:stress": "node scripts/qa/stress.mjs",
+    "film": "node film/make.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "pbf": "^5.2.1",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
