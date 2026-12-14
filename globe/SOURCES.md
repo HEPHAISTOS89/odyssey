@@ -1,0 +1,17 @@
+# Globe imagery • 2026-12-12
+
+All files here are derived from NASA products. NASA imagery is generally not subject to copyright in the United
+States and may be used for informational purposes with NASA acknowledged as the source, without implying endorsement
+([NASA Images and Media Usage Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)). The GEBCO grid
+behind the relief map is placed in the public domain by GEBCO
+([GEBCO gridded bathymetry data](https://www.gebco.net/data-products/gridded-bathymetry-data)). Credits below are the
+ones each source page asks for. Total 8.5 MB; everything is served locally, nothing is fetched at runtime.
+
+| File | Size | Source | Credit | What was done |
+|---|---|---|---|---|
+| `day.jpg` | 8192×4096, 2.4 MB | [Blue Marble: Next Generation, July 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map) — `world.200407.3x21600x10800.jpg` | Reto Stöckli, NASA Earth Observatory (NASA Goddard Space Flight Center) | Lanczos downsample, JPEG. July surface reflectance, no clouds, no baked relief shading. |
+| `relief.jpg` | 8192×4096, 3.4 MB | [Blue Marble: Next Generation topography and bathymetry](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps) — `gebco_08_rev_elev_21600x10800.jpg`, `gebco_08_rev_bath_21600x10800.jpg`, plus `day.jpg`'s source | Imagery by Jesse Allen, NASA's Earth Observatory, using data from the General Bathymetric Chart of the Oceans (GEBCO) produced by the British Oceanographic Data Centre | R = east slope, G = north slope of the elevation (m/m, stored as 128 + 127·sign(s)·√(\|s\|/0.6)); B = water mask (GEBCO deep sea, or the Blue Marble's open-water and lake colours), softened one texel. JPEG 4:4:4. |
+| `lights.jpg` | 8192×4096 grey, 1.3 MB | [Earth at Night (Black Marble) 2016, grayscale](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps) — `BlackMarble_2016_3km_gray.jpg` | NASA Earth Observatory, Suomi NPP VIIRS day–night band | Lanczos resample from 13500×6750, JPEG. |
+| `clouds.jpg` | 2048×1024 grey, 0.6 MB | [The Blue Marble (2002) — clouds](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution) — `cloud_combined_2048.jpg` | Reto Stöckli (clouds), NASA Goddard Space Flight Center | Re-encoded greyscale. Used as cloud coverage; finer cloud detail is procedural. Illustrative, not live weather. |
+| `milkyway.jpg` | 4096×2048, 1.2 MB | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) — `milkyway_2020_4k.exr` (Milky Way background without the bright stars, ICRF right ascension/declination, plate carrée) | NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC | Linear radiance clamped to 1 and stored as √value in 8-bit JPEG (decoded by squaring in the shader). |
+| `stars.bin` | 9,000 stars, 54 KB | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) — `hiptyc_2020_4k.exr` (Hipparcos and Tycho bright-star foreground) | NASA/Goddard Space Flight Center Scientific Visualization Studio | Local maxima of the map, flux-weighted centroids, brightest 9,000 kept. 6 bytes per star, little-endian: right ascension and declination as Uint16 (0…65535 over 360° and −90…90°), magnitude below the brightest star in 0.05 steps (Uint8), blue-minus-red balance ×600 + 128 (Uint8). The map clips the brightest stars, so their relative magnitudes are approximate. |
