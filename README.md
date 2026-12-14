@@ -1,24 +1,35 @@
 # Odyssey
 
-**Which job leaves you better off after 90 days?** Compare the commute, rent, cash flow and risks behind an offer in five US cities.
+**Can you afford to move for a new job before your first paycheck arrives?**
 
-[**Explore the globe**](https://hephaistos89.github.io/odyssey/) · [Compare three lives](https://hephaistos89.github.io/odyssey/?view=parallel) · [Watch the film · 1:48](https://hephaistos89.github.io/odyssey/film/) · [Engineering case study](CASE_STUDY.md)
+Odyssey lets you compare the first 90 days of a job or internship in five US cities. Pick an offer, choose a home and see how much time and money you have left each day.
 
-[![Seattle, Dallas and New York on one clock](docs/media/parallel.png)](https://hephaistos89.github.io/odyssey/?view=parallel)
+[**Compare three cities**](https://hephaistos89.github.io/odyssey/?view=parallel) · [Explore the globe](https://hephaistos89.github.io/odyssey/) · [Watch the 1:48 demo](https://hephaistos89.github.io/odyssey/film/)
 
-## Try it in 90 seconds
+No account, installation or API key needed.
 
-1. [Open Seattle](https://hephaistos89.github.io/odyssey/?city=seattle&panel=money). Compare the balance on day 90 with the lowest balance. Can you cover moving costs before the first paycheck?
-2. Open **Move**, switch to a bike, then check what changed in **Money**.
-3. In **Recovery**, inject a job loss and search for plans. Compare a plan with doing nothing, including the days spent below zero.
+[![Seattle, Dallas and New York side by side, with routes, rent and daily balances](docs/media/parallel.png)](https://hephaistos89.github.io/odyssey/?view=parallel)
 
-**No account or API key required.** REACH runs the simulation and a rule-based planner in your browser. The public demo does not connect to a hosted AI model. Use fictional inputs on the shared demo origin. Run locally for optional model integrations.
+## Try it yourself
 
-The streets, terrain and aerial imagery use [geographic data](public/geo/SOURCES.md). Employers, offers and rental prices are simulated. The financial model illustrates trade-offs, not a forecast or tax advice.
+1. [Open the Seattle budget](https://hephaistos89.github.io/odyssey/?city=seattle&panel=money). Compare **cash on day 90** with the **lowest balance**. You can run short in the first month even if you finish the summer with money left over.
+2. Open **Move**, choose **Bike**, then **Travel by bike**. Go back to **Money**. How did the change affect your lowest balance?
+3. In **Recovery**, choose **Job loss** and pick a day. Add the event, then select **Find recovery plans**. Compare each plan with doing nothing. How many days would you spend below zero?
 
-## Run
+## How it works
 
-Node 24 and npm.
+- [REACH, the simulation engine](src/model/life.ts) builds a daily schedule and tracks paychecks, rent and other costs. It runs each scenario on the same clock so you can compare them side by side.
+- [The route planner](src/model/route.ts) compares six ways to get to work. The 3D map shows where you travel and how long it takes.
+- [The optimizer](src/model/optimize.ts) looks for trade-offs. For example, a longer commute might buy you more space. [The recovery planner](src/model/recovery.ts) tests changes when something goes wrong.
+
+**What’s real?** The maps use [real streets, terrain and aerial photos](public/geo/SOURCES.md). The sample jobs, rent prices and disruptions are simulated. The public demo uses rules, not a hosted AI model. Use fictional inputs here. The results are examples, not financial advice.
+
+[Engineering case study](CASE_STUDY.md) · [Browser tests](tests/journey.spec.ts) · [Download the HD film](https://github.com/HEPHAISTOS89/odyssey/releases/tag/v1.0.0)
+
+<details>
+<summary>Run locally</summary>
+
+Use Node.js 24 and npm.
 
 ```sh
 npm ci
@@ -39,30 +50,10 @@ Deep links: `/?city=seattle` (also `dallas`, `nyc`, `sf`, `chicago`) and `/?view
 
 Build the static demo with `npm run pages` (POSIX shell). Serve the resulting `dist/` at `/odyssey/`.
 
-## What you can do
+</details>
 
-| | |
-|---|---|
-| **Arrive** | A physically based Earth: real sun for the date, atmosphere, clouds, ocean glint, night lights, stars. |
-| **Who you are** | An open profile: household, visa and tax status, credit, savings, obligations. Five presets are quick starts, not limits. |
-| **Opportunity** | A catalogue across five cities, or your own: employer, pay, hours, dates, stipend, remote days, and where the office is. |
-| **Descend** | One continuous move from orbit to the city, skippable at any moment, and back. The ground under you is real aerial photography. |
-| **Live a day** | A 24-hour schedule routed to real places, played or scrubbed, by day and night, in sun and rain, from the skyline down to the kerb. |
-| **Find a home** | Search about 300 synthetic listings per city with a commute limit drawn as an isochrone; results say why they rank. |
-| **Move** | Walk, bike, drive, transit, bike plus transit, ride-hail: time, cost, reliability, and the trip itself. |
-| **Money** | Paychecks, modelled taxes, a ledger reconciled to the cent, cash flow with an uncertainty band, and why cash dips. |
-| **Optimise** | A Pareto front over money, travel, wellbeing, space and risk; teach it your trade-offs; use a plan. |
-| **90 days** | The season, played and scrubbed, with what happened and when. |
-| **Parallel Lives** | Two to four futures on one clock, in different cities or the same one, with what differs and what it costs. |
-| **Recovery Mode** | Break something on any day; a planner searches interventions and proposes ways back. |
-| **Ask REACH** | Agents that only know what the engine tells them; every number in an answer is checked against tool results. |
-
-![Seattle at rest: the world, the clock, the day's route and Play](docs/media/city-day.png)
-![Money: cash on day 90, the lowest point, and the season annotated at its three events](docs/media/money.png)
-![Three futures on one clock](docs/media/parallel.png)
-![The same city at 9:30 pm](docs/media/city-night.png)
-![Street level at night in the rain](docs/media/street-rain.jpg)
-![Golden hour over Seattle](docs/media/golden.jpg)
+<details>
+<summary>Local AI options and verification commands</summary>
 
 ## AI providers (local installation)
 
@@ -95,14 +86,10 @@ once (`firefox webkit` for the cross-browser run). Do not run `e2e`, `build` and
 they share `dist/`. Every browser journey fails on a page error, a console error, or a request to any host other
 than the local server.
 
-[![The film: 1 min 48 s, made from the product itself](docs/media/film-poster.jpg)](https://hephaistos89.github.io/odyssey/film/)
+</details>
 
-The product film ([720p, 23 MB](https://hephaistos89.github.io/odyssey/film/)) is made from the product itself: `npm run film` shoots the real interface frame by frame on a
-virtual clock, cuts it to an original score synthesised in code, and checks the result ([film/README.md](film/README.md)).
-
-See [the engineering case study](CASE_STUDY.md) for architecture, algorithms, measurements and limits,
-[the interface's design system](docs/DESIGN.md) for every value on screen and its reason, and
-[the build contract](docs/REACH_SPEC.md) for the module map.
+<details>
+<summary>Data sources and simulation assumptions</summary>
 
 ## What is real, what is modelled
 
@@ -127,3 +114,7 @@ See [the engineering case study](CASE_STUDY.md) for architecture, algorithms, me
   shows canopy. The traffic follows a car-following model but is scenery, not a forecast. Seen from the air it reads
   as a photograph; at street level it is a stylised real-time scene, not photogrammetry. No model, texture or asset
   pack was downloaded for it: every vehicle, person, lamp and facade is generated in code.
+
+</details>
+
+[Design notes](docs/DESIGN.md) · [Engine guide](docs/REACH_SPEC.md) · [How the film was made](film/README.md)
