@@ -208,6 +208,18 @@
   gap: var(--s-4);
   min-height: calc(var(--s-16) + var(--s-4));
 }
+a.launch-film {
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .landing-nav:has(button) .launch-film span {
+    display: none;
+  }
+  .landing-nav:has(button) .launch-film {
+    padding: 0;
+    width: var(--target);
+  }
+}
 .landing-nav {
   display: flex;
   gap: var(--s-2);

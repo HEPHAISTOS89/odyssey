@@ -6,7 +6,7 @@ Odyssey lets you compare the first 90 days of a job or internship in five US cit
 
 **Who it’s for:** Students, job seekers and families comparing offers or planning a move.
 
-[**Compare three cities**](https://hephaistos89.github.io/odyssey/?view=parallel) · [Explore the globe](https://hephaistos89.github.io/odyssey/) · [Watch the 1:48 demo](https://hephaistos89.github.io/odyssey/film/)
+[**Compare three cities**](https://hephaistos89.github.io/odyssey/?view=parallel) · [Explore the globe](https://hephaistos89.github.io/odyssey/) · [Watch the 64-second film](https://hephaistos89.github.io/odyssey/film/)
 
 No account, installation or API key needed.
 
@@ -42,7 +42,7 @@ TypeScript · 3D maps with Three.js · Route planning · Financial modeling · M
 
 **What’s real?** The maps use [real streets, terrain and aerial photos](public/geo/SOURCES.md). The sample jobs, rent prices and disruptions are simulated. The public demo uses rules, not a hosted AI model. Use fictional inputs here. The results are examples, not financial advice.
 
-[Engineering case study](CASE_STUDY.md) · [Browser tests](tests/journey.spec.ts) · [Download the HD film](https://github.com/HEPHAISTOS89/odyssey/releases/tag/v1.0.0)
+[Engineering case study](CASE_STUDY.md) · [Browser tests](tests/journey.spec.ts) · [Download the HD film](https://github.com/HEPHAISTOS89/odyssey/releases/tag/v1.0.1)
 
 <details>
 <summary>Run locally</summary>

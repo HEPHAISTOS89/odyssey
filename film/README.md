@@ -1,4 +1,12 @@
-# The film
+# Which job would you take?
+
+The current [64-second launch film](https://hephaistos89.github.io/odyssey/film/) uses original Odyssey captures, a new instrumental score and animated type. At 0:32 the chart uses the 90 daily balances from Seattle’s **Money → Table** view. It rewinds from $5,787 on day 90 to −$2,877 on day 18. At 0:40 the optimizer compares 833 plans across 1,210 simulated seasons in the recorded example. The reduced-hours example at 0:48 is a separate scenario. The film is an edited walkthrough, not a real-time performance test.
+
+The web copy is in `docs/media/odyssey-launch.mp4`. Run `npm run pages` to package it with the app. [Download the 1080p60 cut](https://github.com/HEPHAISTOS89/odyssey/releases/tag/v1.0.1).
+
+## Original 108-second film and capture pipeline
+
+The following steps reproduce the **first film**, not the new edit. [Original release](https://github.com/HEPHAISTOS89/odyssey/releases/tag/v1.0.0).
 
 A 1 min 48 s product film of Odyssey, 1920×1080 at 60 fps, cut to its original score. Every picture is the real
 product, built for production and driven in Chrome on the GPU; every number on screen is read from the product or

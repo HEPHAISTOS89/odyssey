@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Columns2, Plus, RotateCcw } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CirclePlay, Columns2, Plus, RotateCcw } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { WebGLRenderer } from 'three'
 import { Orbit } from '../world/orbit'
@@ -204,6 +204,11 @@ export function Landing({
       <header className="landing-top">
         <Brand />
         <nav className="landing-nav" aria-label="Session">
+          {import.meta.env.VITE_PUBLIC_DEMO === '1' && (
+            <a className="ghost launch-film" href="./film/" aria-label="Watch film" title="Watch film">
+              <CirclePlay size={16} aria-hidden="true" /> <span>Watch film</span>
+            </a>
+          )}
           {lives.length >= 2 && (
             <button className="ghost" onClick={onParallel}>
               <Columns2 size={16} aria-hidden="true" /> Parallel lives
