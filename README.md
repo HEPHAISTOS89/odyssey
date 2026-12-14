@@ -4,6 +4,8 @@
 
 Odyssey lets you compare the first 90 days of a job or internship in five US cities. Pick an offer, choose a home and see how much time and money you have left each day.
 
+**Who it’s for:** Students, job seekers and families comparing offers or planning a move.
+
 [**Compare three cities**](https://hephaistos89.github.io/odyssey/?view=parallel) · [Explore the globe](https://hephaistos89.github.io/odyssey/) · [Watch the 1:48 demo](https://hephaistos89.github.io/odyssey/film/)
 
 No account, installation or API key needed.
@@ -16,7 +18,23 @@ No account, installation or API key needed.
 2. Open **Move**, choose **Bike**, then **Travel by bike**. Go back to **Money**. How did the change affect your lowest balance?
 3. In **Recovery**, choose **Job loss** and pick a day. Add the event, then select **Find recovery plans**. Compare each plan with doing nothing. How many days would you spend below zero?
 
-## How it works
+## Where this can be used
+
+The demo lets you compare jobs, homes and commutes. The examples below show how teams could use the same approach. They are not reports of real deployments.
+
+| Field | Question a team could explore |
+| --- | --- |
+| Education | Can a student cover rent and moving costs before the first internship paycheck? |
+| Recruitment | Would a relocation stipend make an offer affordable? |
+| Real estate | Which homes fit both a rent limit and a 30-minute commute? |
+| Financial services | How long would someone’s savings last after a job loss? |
+| Global mobility | How much cash would an international student need when moving to a new city? |
+| Transportation | How much time and money would a commuter save by switching from driving to transit? |
+| Urban planning | Which neighborhoods put more jobs within a short commute? |
+
+## Engineering behind it
+
+TypeScript · 3D maps with Three.js · Route planning · Financial modeling · Multi-objective optimization
 
 - [REACH, the simulation engine](src/model/life.ts) builds a daily schedule and tracks paychecks, rent and other costs. It runs each scenario on the same clock so you can compare them side by side.
 - [The route planner](src/model/route.ts) compares six ways to get to work. The 3D map shows where you travel and how long it takes.
